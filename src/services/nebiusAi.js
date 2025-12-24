@@ -1,0 +1,137 @@
+// src/services/nebiusAi.js
+// Nebius AI Vision service
+
+import { API, AI_CONFIG } from '../constants';
+import { parseIngredientString } from '../utils/ingredientParser';
+
+/**
+ * Get the Nebius API key from environment
+ * @returns {string|undefined}
+ */
+const getApiKey = () => process.env.EXPO_PUBLIC_NEBIUS_API_KEY;
+
+/**
+ * Analyze an image to detect food ingredients
+ * @param {string} base64 - Base64 encoded image
+ * @returns {Promise<{success: boolean, ingredients?: string[], error?: string}>}
+ */
+export const analyzeImageForIngredients = async (base64) => {
+    const API_KEY = getApiKey();
+
+    if (!API_KEY) {
+        return { success: false, error: 'Nebius API Key is missing in .env' };
+    }
+
+    const payload = {
+        model: API.NEBIUS.MODEL,
+        messages: [
+            {
+                role: 'user',
+                content: [
+                    {
+                        type: 'text',
+                        text: "Identify the ingredients in this image. Return ONLY a comma-separated list (e.g. 'tomato, egg, onion'). Do not write sentences."
+                    },
+                    {
+                        type: 'image_url',
+                        image_url: { url: `data:image/jpeg;base64,${base64}` }
+                    }
+                ]
+            }
+        ],
+        max_tokens: AI_CONFIG.MAX_TOKENS_INGREDIENTS
+    };
+
+    try {
+        const response = await fetch(API.NEBIUS.ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${API_KEY}`
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (response.status !== 200 || !result.choices || result.choices.length === 0) {
+            console.error('Nebius error:', result);
+            return { success: false, error: 'Could not analyze the image.' };
+        }
+
+        const content = result.choices[0].message.content;
+        const ingredients = parseIngredientString(content);
+
+        if (ingredients.length > 0) {
+            return { success: true, ingredients };
+        } else {
+            return { success: false, error: 'No food detected. Try getting closer or better lighting.' };
+        }
+    } catch (error) {
+        console.error('Nebius API error:', error);
+        return { success: false, error: 'Failed to connect to AI service.' };
+    }
+};
+
+/**
+ * Analyze recipe for nutrition and allergy safety
+ * @param {Object} meal - The meal object from TheMealDB
+ * @param {string[]} ingredients - Array of ingredients
+ * @param {string[]} allergies - User's selected allergies
+ * @returns {Promise<{nutrition?: Object, isSafe?: boolean, healthTip?: string}|null>}
+ */
+export const analyzeRecipeNutrition = async (meal, ingredients, allergies) => {
+    const API_KEY = getApiKey();
+
+    if (!API_KEY) {
+        console.warn('Nebius API Key missing for nutrition info');
+        return null;
+    }
+
+    const prompt = `Analyze this recipe: "${meal.strMeal}" containing these ingredients: ${ingredients.join(', ')}.
+1. Estimate nutrition (Calories, Protein, Fat, Carbs) for one serving.
+2. Check against these user allergies: ${allergies.join(', ') || 'None'}.
+3. Return ONLY a JSON object with this structure: { "nutrition": { "calories": "...", "protein": "...", "fat": "...", "carbs": "..." }, "isSafe": boolean, "healthTip": "..." }. Do not use markdown.`;
+
+    const payload = {
+        model: API.NEBIUS.MODEL,
+        messages: [
+            {
+                role: 'user',
+                content: prompt
+            }
+        ],
+        max_tokens: AI_CONFIG.MAX_TOKENS_NUTRITION
+    };
+
+    try {
+        const response = await fetch(API.NEBIUS.ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${API_KEY}`
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (result.choices && result.choices.length > 0) {
+            let content = result.choices[0].message.content;
+            // Clean potential markdown code blocks
+            content = content.replace(/```json/g, '').replace(/```/g, '').trim();
+
+            try {
+                return JSON.parse(content);
+            } catch (e) {
+                console.error('Failed to parse AI nutrition JSON', e);
+                return { healthTip: 'Could not calculate nutrition.', isSafe: true };
+            }
+        }
+
+        return null;
+    } catch (error) {
+        console.error('Nebius nutrition API error:', error);
+        return null;
+    }
+};
