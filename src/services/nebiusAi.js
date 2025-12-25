@@ -30,7 +30,7 @@ export const analyzeImageForIngredients = async (base64) => {
                 content: [
                     {
                         type: 'text',
-                        text: "Identify the ingredients in this image. Return ONLY a comma-separated list (e.g. 'tomato, egg, onion'). Do not write sentences."
+                        text: "Identify the food ingredients in this image for a basic database search.\nCRITICAL RULES:\n1. Return ONLY a comma-separated list.\n2. Use **Generic** terms only (e.g., 'beef' instead of 'brisket', 'chicken' instead of 'chicken wings').\n3. **Remove Adjectives & Colors** (e.g., 'tomato' instead of 'cherry tomato', 'pepper' instead of 'yellow bell pepper').\n4. **Force Singular Form** (e.g., 'potato' instead of 'potatoes', 'egg' instead of 'eggs').\n5. No extra punctuation or sentences."
                     },
                     {
                         type: 'image_url',
