@@ -30,7 +30,7 @@ export const analyzeImageForIngredients = async (base64) => {
                 content: [
                     {
                         type: 'text',
-                        text: "Identify the food ingredients in this image for a basic database search.\nCRITICAL RULES:\n1. Return ONLY a comma-separated list.\n2. Use **Generic** terms only (e.g., 'beef' instead of 'brisket', 'chicken' instead of 'chicken wings').\n3. **Remove Adjectives & Colors** (e.g., 'tomato' instead of 'cherry tomato', 'pepper' instead of 'yellow bell pepper').\n4. **Force Singular Form** (e.g., 'potato' instead of 'potatoes', 'egg' instead of 'eggs').\n5. No extra punctuation or sentences."
+                        text: "Identify the food ingredients in this image for a basic database search.\nCRITICAL RULES:\n1. Return ONLY a comma-separated list.\n2. **Generic Terms Only**: Use the simplest form (e.g., 'Chicken' not 'Wings', 'Beef' not 'Brisket').\n3. **Preferred Database Mappings** (Use these EXACT terms if found):\n   - 'Bell Pepper' -> 'Pepper'\n   - 'Corn' -> 'Sweetcorn'\n   - 'Cilantro' -> 'Coriander'\n   - 'Zucchini' -> 'Zucchini'\n   - 'Prawn' -> 'Prawns'\n   - 'Pork Chop' -> 'Pork Chops'\n4. **Plural vs Singular**: Use Singular by default (e.g., 'Egg', 'Onion'), EXCEPT for 'Potatoes', 'Prawns', 'Beans', 'Peas', 'Mushrooms' which should be Plural.\n5. **Remove Adjectives**: 'Pepper' not 'Yellow Pepper', 'Onion' not 'Red Onion'.\n6. No extra punctuation."
                     },
                     {
                         type: 'image_url',
