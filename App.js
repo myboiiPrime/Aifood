@@ -27,6 +27,8 @@ export default function App() {
     const [selectedRecipe, setSelectedRecipe] = useState(null);
     const [nutritionData, setNutritionData] = useState(null);
     const [loadingDetail, setLoadingDetail] = useState(false);
+    const [dietaryPreference, setDietaryPreference] = useState('Standard');
+    const [isProfileOpen, setIsProfileOpen] = useState(false);
 
     // Toggle allergy selection
     const toggleAllergy = (allergy) => {
@@ -83,7 +85,7 @@ export default function App() {
 
             // Extract ingredients and analyze nutrition
             const ingredients = extractIngredients(meal);
-            const nutrition = await analyzeRecipeNutrition(meal, ingredients, selectedAllergies);
+            const nutrition = await analyzeRecipeNutrition(meal, ingredients, selectedAllergies, dietaryPreference);
 
             if (nutrition) {
                 setNutritionData(nutrition);
@@ -106,6 +108,10 @@ export default function App() {
                         selectedAllergies={selectedAllergies}
                         onToggleAllergy={toggleAllergy}
                         onSnapAndCook={() => setCurrentView('SnapAndCook')}
+                        dietaryPreference={dietaryPreference}
+                        isProfileOpen={isProfileOpen}
+                        setIsProfileOpen={setIsProfileOpen}
+                        onSelectPreference={setDietaryPreference}
                     />
                 );
 

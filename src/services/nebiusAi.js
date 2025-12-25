@@ -78,9 +78,10 @@ export const analyzeImageForIngredients = async (base64) => {
  * @param {Object} meal - The meal object from TheMealDB
  * @param {string[]} ingredients - Array of ingredients
  * @param {string[]} allergies - User's selected allergies
+ * @param {string} dietaryPreference - User's dietary preference (Standard, Vegetarian, Keto)
  * @returns {Promise<{nutrition?: Object, isSafe?: boolean, healthTip?: string}|null>}
  */
-export const analyzeRecipeNutrition = async (meal, ingredients, allergies) => {
+export const analyzeRecipeNutrition = async (meal, ingredients, allergies, dietaryPreference = 'Standard') => {
     const API_KEY = getApiKey();
 
     if (!API_KEY) {
@@ -89,9 +90,12 @@ export const analyzeRecipeNutrition = async (meal, ingredients, allergies) => {
     }
 
     const prompt = `Analyze this recipe: "${meal.strMeal}" containing these ingredients: ${ingredients.join(', ')}.
-1. Estimate nutrition (Calories, Protein, Fat, Carbs) for one serving.
-2. Check against these user allergies: ${allergies.join(', ') || 'None'}.
-3. Return ONLY a JSON object with this structure: { "nutrition": { "calories": "...", "protein": "...", "fat": "...", "carbs": "..." }, "isSafe": boolean, "healthTip": "..." }. Do not use markdown.`;
+1. Estimate Nutrition (Calories, Macros).
+2. Check against Allergies: ${allergies.join(', ') || 'None'}.
+3. **Diet Compliance Check: ${dietaryPreference}**
+   - If **'Vegetarian'**: Check for any meat/fish. If found, set isSafe: false and warn the user.
+   - If **'Keto'**: Check for high carbs/sugar. If found, set isSafe: false and warn.
+4. Return ONLY a JSON object with this structure: { "nutrition": { "calories": "...", "protein": "...", "fat": "...", "carbs": "..." }, "isSafe": boolean, "healthTip": "..." }. Do not use markdown.`;
 
     const payload = {
         model: API.NEBIUS.MODEL,
