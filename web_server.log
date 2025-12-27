@@ -1,0 +1,14 @@
+
+> pantry-chef-prototype-rn@1.0.0 web
+> expo start --web
+
+env: load .env
+env: export EXPO_PUBLIC_CLARIFAI_PAT EXPO_PUBLIC_NEBIUS_API_KEY
+Starting project at /app
+Starting Metro Bundler
+Waiting on http://localhost:8081
+Logs for your project will appear below.
+Web ./index.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Web ./index.js ▓▓▓▓▓▓▓▓▓░░░░░░░ 62.3% (156/204)
+Web Bundled 6330ms index.js (294 modules)
+ LOG  [web] Logs will appear in the browser console
